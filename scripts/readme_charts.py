@@ -15,10 +15,12 @@ plt.rcParams.update({"font.family": ["Helvetica", "Arial"], "font.size": 11,
                      "xtick.color": DARK, "ytick.color": DARK})
 
 
-def finish(fig, ax, title, source, path, xlabel=None, ylabel=None):
-    """Title top left, axis titles top left, no clutter, save."""
+def finish(fig, ax, title, source, path, xlabel=None, ylabel=None, so_what=None):
+    """Title top left, axis titles top left, optional action line, no clutter, save."""
     fig.suptitle(title, x=0.02, ha="left", fontsize=16, fontweight="bold", color="#222")
     fig.text(0.02, 0.02, source, fontsize=10)
+    if so_what:  # the action we want the reader to take
+        fig.text(0.02, 0.075, "So what: " + so_what, fontsize=12, fontweight="bold", color="#222")
     for a in fig.axes:
         for side in ["top", "right", "left"]:
             a.spines[side].set_visible(False)
@@ -38,7 +40,7 @@ peaks = [("West Nile virus", 9, 5.11), ("Cryptosporidium", 8, 1.85), ("E. coli (
          ("H. influenzae (invasive)", 1, 1.30), ("Pneumococcal disease", 1, 1.57)]
 
 fig, ax = plt.subplots(figsize=(8.5, 5.4))
-fig.subplots_adjust(left=0.28, right=0.97, top=0.82, bottom=0.17)
+fig.subplots_adjust(left=0.28, right=0.97, top=0.82, bottom=0.22)
 ax.axvspan(6.5, 9.5, color="#fff3eb")
 for y, (name, month, idx) in enumerate(peaks):
     color = BLUE if month == 1 else ORANGE
@@ -54,12 +56,13 @@ ax.set_ylim(-0.6, len(peaks))
 ax.spines["bottom"].set_visible(False)
 finish(fig, ax, "Most seasonal diseases peak in summer;\npneumonia-type infections peak in January",
        "Label = cases in the peak month vs an average month. U.S., 2022–2025. Source: CDC NNDSS.",
-       "images/seasonal-heatmap.png", xlabel="Month with the most cases", ylabel="Disease")
+       "images/seasonal-heatmap.png", xlabel="Month with the most cases", ylabel="Disease",
+       so_what="plan food-safety inspections for July to September.")
 
 # 2. Whooping cough and measles by year
 years = [2022, 2023, 2024, 2025]
 fig, axes = plt.subplots(1, 2, figsize=(8.5, 4.6))
-fig.subplots_adjust(left=0.08, right=0.98, top=0.78, bottom=0.17, wspace=0.3)
+fig.subplots_adjust(left=0.08, right=0.98, top=0.78, bottom=0.23, wspace=0.3)
 for ax, vals, name, peak in [(axes[0], [862, 2512, 11143, 8984], "Whooping cough", 2024),
                              (axes[1], [15, 11, 56, 676], "Measles", 2025)]:
     colors = [BLUE if y == peak else GRAY for y in years]
@@ -74,7 +77,8 @@ for ax, vals, name, peak in [(axes[0], [862, 2512, 11143, 8984], "Whooping cough
     ax.set_xlabel("Year", loc="left")
 finish(fig, axes[0], "Whooping cough rose 13× from 2022 to 2024,\nand measles jumped to 676 cases in 2025",
        "U.S. weekly provisional counts, lower than CDC's final totals. Source: CDC NNDSS.",
-       "images/pertussis-measles.png")
+       "images/pertussis-measles.png",
+       so_what="make vaccination messaging for whooping cough and measles a priority.")
 
 # 3. Whooping cough rate by state, 2024 (10 highest)
 states = ["Arizona", "New York", "Maine", "Arkansas", "Colorado", "Pennsylvania", "Oklahoma",
